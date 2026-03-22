@@ -71,6 +71,9 @@ func (l *Lock) TryLock(ctx context.Context, ttl time.Duration) (bool, error) {
 		TTL:  ttl,
 	}).Result()
 	if err != nil {
+		if errors.Is(err, redis.Nil) { // 锁已存在
+			return false, nil
+		}
 		return false, fmt.Errorf("module distlock: %w", err)
 	}
 	if result != "OK" {
